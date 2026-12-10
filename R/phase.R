@@ -368,9 +368,10 @@ form_phaseapprox_ratedata <- function(qm, pm){
   }
   rdat$prate_abs <- as.numeric(rdat$ndest > 1 & rdat$ttype=="abs")
   nprates_by_state <- 2*pm$nphase - 1
-  rdat$csp <- cumsum(nprates_by_state)[rdat$pastate]
-  rdat$prates_inds <-
-    rdat$praterow + rdat$csp - nprates_by_state[1] # TESTME
+  ## offset = number of rates in the phased states before this one
+  pa_nprates <- nprates_by_state[pm$pastates]
+  rdat$csp <- c(0, cumsum(pa_nprates))[rdat$pastate]
+  rdat$prates_inds <- rdat$praterow + rdat$csp
 
 #  rdat$prates_inds <-
 #    praterow + c(0, tapply(praterow, rdat$pastate, max)[-pm$npastates])[rdat$pastate]
