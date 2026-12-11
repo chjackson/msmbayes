@@ -28,6 +28,7 @@ Imports:
     stringr,
     tidybayes,
     tidyr,
+    utils,
     vctrs
 Suggests:
     cmdstanr,

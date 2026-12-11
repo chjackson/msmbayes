@@ -425,6 +425,10 @@ cmdstanr_fit <- function(stanfile, standat, fit_method, call=caller_env(), ...){
 
   ## this will compile the Stan model if needed
   user_header <- file.path(dirname(stan_path), "user_header.hpp") # for matrix_exp_ad()
+  ## make cannot handle spaces in the USER_HEADER path, which cmdstanr
+  ## passes on without shortening, so use the Windows 8.3 short path
+  if (.Platform$OS.type == "windows")
+    user_header <- utils::shortPathName(normalizePath(user_header, winslash="/"))
   stanmod <- cmdstanr::cmdstan_model(stan_file = stan_path, exe_file = exe_path,
                                      user_header = user_header,
                                      stanc_options = list("allow-undefined" = TRUE))

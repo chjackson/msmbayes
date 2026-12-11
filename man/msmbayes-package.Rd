@@ -15,6 +15,7 @@ For more resources on multi-state modelling, see the \href{http://chjackson.gith
 Useful links:
 \itemize{
   \item \url{https://github.com/chjackson/msmbayes}
+  \item \url{https://chjackson.github.io/msmbayes}
   \item Report bugs at \url{https://github.com/chjackson/msmbayes/issues}
 }
 
