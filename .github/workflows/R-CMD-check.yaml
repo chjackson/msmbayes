@@ -44,7 +44,8 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck
+          # RcppEigen pinned: 0.5.x is incompatible with StanHeaders 2.39 (no packetSegment in stan::math::Holder)
+          extra-packages: any::rcmdcheck, RcppEigen@0.3.4.0.2
           needs: check
 
       - name: Install CmdStan
