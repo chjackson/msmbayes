@@ -1,3 +1,8 @@
+# Version 0.4.1 (2026/11/12)
+
+* Bug fix for `pastates` with different numbers of phases in each state (#7).
+
+
 # Version 0.4 (2026/10/28)
 
 * Faster and more memory-efficient model fitting, by using analytic derivatives of the matrix exponential.
