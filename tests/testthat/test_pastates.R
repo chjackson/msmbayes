@@ -219,3 +219,52 @@ test_that("phase-type approximations with multiple exit states and covariates: e
                         covariates=list(scale(1) ~ x + time, rrnext(1,3) ~ x)),
                "Unknown prior parameter")
 })
+
+## Issue #7: each phaseapprox state needs its own contiguous block of the
+## Stan "prates" vector, of length 2*nphase-1, in the order of pastates.
+## Previously blocks overlapped with unequal panphase or non-consecutive
+## pastates.
+test_that("prates indices are contiguous and non-overlapping for any pastates and panphase",{
+  Q4 <- rbind(c(0, 1, 0, 1),
+              c(0, 0, 1, 0),
+              c(0, 0, 0, 1),
+              c(0, 0, 0, 0))
+  qm <- form_qmodel(Q4)
+  check_prates <- function(pastates, panphase){
+    pm <- form_phasetype(qm = qm, pastates = pastates, panphase = panphase)
+    qmnew <- phase_expand_qmodel(qm, pm)
+    sd <- form_phaseapprox_standata(qmnew, pm, qm)
+    npaq <- 2*panphase - 1
+    expect_equal(as.vector(sd$npaq), npaq)
+    expect_equal(as.vector(sd$prates_start), c(1, cumsum(npaq)[-length(npaq)] + 1))
+    expect_equal(as.vector(sd$prates_end), cumsum(npaq))
+    expect_true(max(sd$prates_inds) <= sd$npaqall)
+  }
+  check_prates(c(1, 2), c(5, 5))
+  check_prates(c(1, 2), c(5, 3))
+  check_prates(c(1, 2), c(3, 5))
+  check_prates(c(1, 3), c(5, 5))
+  check_prates(c(1, 3), c(3, 4))
+  check_prates(c(3, 1), c(4, 3))
+  check_prates(c(2, 3), c(3, 6))
+  check_prates(c(1, 2, 3), c(8, 8, 5))
+})
+
+test_that("unequal panphase gives mean sojourn consistent with shape and scale",{
+  skip_on_cran()
+  Q2 <- rbind(c(0, 1),
+              c(1, 0))
+  for (panphase in list(c(5, 3), c(3, 5))){
+    fit <- msmbayes(data = infsim2, state = "state", time = "months",
+                    subject = "subject", Q = Q2, pastates = 1:2,
+                    panphase = panphase, pafamily = "gamma",
+                    fit_method = "optimize", seed = 1)
+    s <- summary(fit)
+    for (st in 1:2){
+      shape <- s$mode[s$name == "shape" & s$from == st]
+      scale <- s$mode[s$name == "scale" & s$from == st]
+      mst <- s$mode[s$name == "mst" & s$from == st]
+      expect_equal(mst, shape * scale, tolerance = 0.05)
+    }
+  }
+})

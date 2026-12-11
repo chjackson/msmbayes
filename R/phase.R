@@ -373,8 +373,6 @@ form_phaseapprox_ratedata <- function(qm, pm){
   rdat$csp <- c(0, cumsum(pa_nprates))[rdat$pastate]
   rdat$prates_inds <- rdat$praterow + rdat$csp
 
-#  rdat$prates_inds <-
-#    praterow + c(0, tapply(praterow, rdat$pastate, max)[-pm$npastates])[rdat$pastate]
   pdatcr <- unique(pdat[pdat$pabs, c("oldfrom","oldto","oldlab")])
   rdat$dest_inds <- match(rdat$oldlab, pdatcr$oldlab, nomatch=0)
   rdat
